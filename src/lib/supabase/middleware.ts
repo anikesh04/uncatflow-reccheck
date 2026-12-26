@@ -3,12 +3,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getPublicSupabaseConfig } from "@/lib/env";
 import type { Database } from "@/types/database.types";
 
-function isPublicPath(pathname: string): boolean {
+function isStaticPublicPath(pathname: string): boolean {
   return (
-    pathname === "/login" ||
-    pathname.startsWith("/auth/callback") ||
+    pathname === "/terms" ||
+    pathname === "/privacy" ||
+    pathname === "/refunds" ||
     pathname.startsWith("/portal/") ||
-    pathname === "/portal" ||
     pathname.startsWith("/api/webhooks/stripe")
   );
 }
@@ -20,7 +20,7 @@ function isProtectedPath(pathname: string): boolean {
 export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (pathname.startsWith("/portal/") || pathname.startsWith("/api/webhooks/stripe")) {
+  if (isStaticPublicPath(pathname)) {
     return NextResponse.next({ request });
   }
 
@@ -70,12 +70,6 @@ export async function updateSession(request: NextRequest) {
     dashboardUrl.pathname = "/dashboard";
     dashboardUrl.search = "";
     return NextResponse.redirect(dashboardUrl);
-  }
-
-  if (!isPublicPath(pathname) && !user && pathname === "/") {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    return NextResponse.redirect(loginUrl);
   }
 
   return supabaseResponse;
